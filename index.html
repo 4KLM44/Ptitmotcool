@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d0a14;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Georgia', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+  }
+  canvas#bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+  .scene {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 100vh;
+    width: 100%;
+    padding-bottom: 0;
+  }
+
+  /* POT */
+  .pot-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: -10px;
+    cursor: pointer;
+    z-index: 5;
+    user-select: none;
+  }
+  .pot-wrapper:active .pot-svg { transform: scale(0.96); }
+  .pot-svg { transition: transform 0.15s; }
+
+  /* PAPIER QUI SORT */
+  .paper-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .paper-container.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .paper {
+    background: #fdf6e3;
+    border-radius: 2px;
+    padding: 28px 24px 24px;
+    max-width: 280px;
+    width: 85vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    text-align: center;
+    position: relative;
+    transform: translateY(60px) scale(0.8) rotate(-2deg);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+  }
+  .paper-container.visible .paper {
+    transform: translateY(0) scale(1) rotate(-1deg);
+  }
+  .paper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #e8d5a3 0px, #e8d5a3 8px, transparent 8px, transparent 14px);
+  }
+  .paper-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .paper-text {
+    font-family: 'Georgia', serif;
+    font-size: 15px;
+    color: #3a2a10;
+    line-height: 1.7;
+    font-style: italic;
+  }
+  .paper-sub {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #a0855a;
+    font-family: 'Arial', sans-serif;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .tap-hint {
+    font-size: 11px;
+    color: rgba(200,170,220,0.5);
+    margin-top: 8px;
+    letter-spacing: 1px;
+    font-family: sans-serif;
+    position: absolute;
+    bottom: -28px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* FLEURS BAS */
+  .flowers-layer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 130px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* TITRE */
+  .title {
+    position: fixed;
+    top: 32px;
+    width: 100%;
+    text-align: center;
+    z-index: 4;
+    font-family: 'Georgia', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: rgba(220, 180, 240, 0.55);
+    text-transform: uppercase;
+  }
+
+  .hint-pot {
+    position: absolute;
+    bottom: -30px;
+    font-size: 11px;
+    color: rgba(200,170,220,0.5);
+    letter-spacing: 1.5px;
+    font-family: sans-serif;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="title">Illa ✦</div>
+
+<div class="scene">
+  <!-- Fleurs -->
+  <div class="flowers-layer">
+    <svg width="100%" height="130" viewBox="0 0 390 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Herbe -->
+      <path d="M0,100 Q20,70 30,100 Q40,65 55,100 Q70,72 80,100 Q95,68 105,100 Q115,60 130,100 Q145,72 155,100 Q168,65 180,100 Q192,70 205,100 Q220,62 235,100 Q248,70 258,100 Q270,68 285,100 Q295,58 310,100 Q325,72 335,100 Q348,65 360,100 Q372,70 380,100 L390,100 L390,130 L0,130 Z" fill="#1a2e14" opacity="0.9"/>
+      <!-- Roses -->
+      <g transform="translate(40,88)">
+        <circle cx="0" cy="0" r="9" fill="#c45c82" opacity="0.9"/>
+        <circle cx="0" cy="0" r="5" fill="#e07aa0"/>
+        <circle cx="0" cy="-4" r="3" fill="#f0a0bc"/>
+        <rect x="-1" y="0" width="2" height="14" fill="#2d5a27"/>
+        <path d="M0,6 Q-6,8 -8,5" stroke="#2d5a27" stroke-width="1.5" fill="none"/>
+      </g>
+      <g transform="translate(95,82)">
+        <circle cx="0" cy="0" r="7" fill="#d4447a" opacity="0.9"/>
+        <circle cx="0" cy="0" r="4" fill="#e877a4"/>
+        <circle cx="0" cy="-3" r="2.5" fill="#f5a0c0"/>
+        <rect x="-1" y="0" width="2" height="18" fill="#2d5a27"/>
+        <path d="M0,8 Q7,10 9,7" stroke="#2d5a27" stroke-width="1.5" fill="none"/>
+      </g>
+      <g transform="translate(175,85)">
+        <circle cx="0" cy="0" r="10" fill="#b84478" opacity="0.9"/>
+        <circle cx="0" cy="0" r="6" fill="#d96a9a"/>
+        <circle cx="0" cy="-4" r="3.5" fill="#edaacc"/>
+        <rect x="-1" y="0" width="2" height="15" fill="#2d5a27"/>
+        <path d="M0,6 Q-7,9 -10,6" stroke="#2d5a27" stroke-width="1.5" fill="none"/>
+      </g>
+      <g transform="translate(250,83)">
+        <circle cx="0" cy="0" r="8" fill="#cc4a80" opacity="0.9"/>
+        <circle cx="0" cy="0" r="5" fill="#e070a0"/>
+        <circle cx="0" cy="-3" r="3" fill="#f0aac0"/>
+        <rect x="-1" y="0" width="2" height="17" fill="#2d5a27"/>
+        <path d="M0,7 Q6,10 9,7" stroke="#2d5a27" stroke-width="1.5" fill="none"/>
+      </g>
+      <g transform="translate(335,86)">
+        <circle cx="0" cy="0" r="8" fill="#c04078" opacity="0.9"/>
+        <circle cx="0" cy="0" r="4.5" fill="#da6898"/>
+        <circle cx="0" cy="-3" r="3" fill="#eeaacc"/>
+        <rect x="-1" y="0" width="2" height="14" fill="#2d5a27"/>
+        <path d="M0,5 Q-5,8 -7,5" stroke="#2d5a27" stroke-width="1.5" fill="none"/>
+      </g>
+      <!-- Petites fleurs blanches -->
+      <g transform="translate(140,90)">
+        <circle cx="0" cy="0" r="4" fill="#f0e8ff" opacity="0.8"/>
+        <circle cx="0" cy="0" r="2" fill="#ffeeaa"/>
+        <rect x="-0.8" y="0" width="1.6" height="12" fill="#2d5a27"/>
+      </g>
+      <g transform="translate(300,87)">
+        <circle cx="0" cy="0" r="5" fill="#ffe0f0" opacity="0.7"/>
+        <circle cx="0" cy="0" r="2.5" fill="#fff0aa"/>
+        <rect x="-0.8" y="0" width="1.6" height="14" fill="#2d5a27"/>
+      </g>
+      <!-- Sol -->
+      <rect x="0" y="100" width="390" height="30" fill="#12200e"/>
+    </svg>
+  </div>
+
+  <!-- POT -->
+  <div class="pot-wrapper" id="potBtn">
+    <svg class="pot-svg" width="180" height="195" viewBox="0 0 180 195" xmlns="http://www.w3.org/2000/svg">
+      <!-- Petites tiges/plantes dans le pot -->
+      <line x1="76" y1="48" x2="65" y2="10" stroke="#3a6e30" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="63" cy="8" rx="7" ry="4.5" fill="#4a8a3a" transform="rotate(-20,63,8)"/>
+      <line x1="90" y1="44" x2="90" y2="5" stroke="#3a6e30" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="90" cy="4" rx="5" ry="8" fill="#5a9a45" opacity="0.9"/>
+      <line x1="104" y1="48" x2="116" y2="12" stroke="#3a6e30" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="118" cy="10" rx="7" ry="4.5" fill="#4a8a3a" transform="rotate(20,118,10)"/>
+
+      <!-- Pot - rebord haut -->
+      <rect x="52" y="52" width="76" height="12" rx="4" fill="#d4c4a0"/>
+      <rect x="52" y="52" width="76" height="4" rx="3" fill="#e8d9ba"/>
+
+      <!-- Corps du pot -->
+      <path d="M58,64 Q52,120 48,145 L132,145 Q128,120 122,64 Z" fill="#c8b48c"/>
+      <!-- Ombres sur le pot -->
+      <path d="M58,64 Q54,110 50,140 L62,140 Q62,110 65,64 Z" fill="#b8a47a" opacity="0.5"/>
+      <path d="M115,64 Q118,110 130,140 L118,140 Q116,110 115,64 Z" fill="#b8a47a" opacity="0.4"/>
+      <!-- Reflet clair -->
+      <path d="M78,70 Q76,100 75,130 Q80,132 82,130 Q82,100 82,70 Z" fill="#e8d8b8" opacity="0.35"/>
+
+      <!-- Base du pot -->
+      <path d="M48,145 Q44,150 45,155 L135,155 Q136,150 132,145 Z" fill="#b8a47c"/>
+      <rect x="45" y="155" width="90" height="8" rx="3" fill="#a8946c"/>
+
+      <!-- Texture légère -->
+      <line x1="70" y1="75" x2="68" y2="140" stroke="#b0a080" stroke-width="0.5" opacity="0.4"/>
+      <line x1="90" y1="73" x2="90" y2="142" stroke="#b0a080" stroke-width="0.5" opacity="0.3"/>
+      <line x1="110" y1="75" x2="112" y2="140" stroke="#b0a080" stroke-width="0.5" opacity="0.4"/>
+
+      <!-- Terre -->
+      <ellipse cx="90" cy="64" rx="35" ry="8" fill="#5c4a30"/>
+      <ellipse cx="90" cy="63" rx="32" ry="6" fill="#6e5a3a"/>
+    </svg>
+    <div class="hint-pot">appuie sur moi (le pot)</div>
+  </div>
+
+  <!-- Espace pour les fleurs -->
+  <div style="height: 130px;"></div>
+</div>
+
+<!-- PAPIER -->
+<div class="paper-container" id="paperOverlay">
+  <div class="paper" id="paperCard">
+    <span class="paper-icon" id="paperIcon">🌸</span>
+    <div class="paper-text" id="paperText">Tu es extraordinaire.</div>
+    <div class="paper-sub">Gabriel ✦</div>
+  </div>
+</div>
+
+<script>
+const messages = [
+  { icon: "", text: "J'ai de la chance de t'avoir trouvée" },
+  { icon: "", text: "Tu pues des aiselles le matin" },
+  { icon: "", text: "T'es la jeune femme la plus courageuse que je connaisse" },
+  { icon: "", text: "Tu m'attires, (FOOD)" },
+  { icon: "", text: "Tu as des yeux magnifiques" },
+  { icon: "", text: "Tu sens bon, même le matin" },
+  { icon: "", text: "Je te trouve intéressante et passionante." },
+  { icon: "", text: "Tu mérites qu'on prenne soin de toi autant que tu prends soin des autres." },
+  { icon: "", text: "J'ai de la chance de t'avoir dans ma vie" },
+  { icon: "", text: "Ramens ?" },
+  { icon: "", text: "Je te trouve drôle quand tu dors" },
+  { icon: "", text: "J'aimerais que tu répondes à mes tiktoks stp..." },
+  { icon: "", text: "J'aime avoir ta main dans la mienne" },
+  { icon: "", text: "Aujourd'hui tu va tout déchirer" },
+  { icon: "", text: "Tu as un sourire magnifique" },
+  { icon: "", text: "J'aime ton rire, il me rend heureux" },
+  { icon: "", text: "T'es rigolote quand tu t'énerves" },
+  { icon: "", text: "T'es hyper canon quand tu te brosses les dents" },
+  { icon: "", text: "On peut aller à la douche ensemble ? Stp..." },
+  { icon: "", text: "T'es drôle quand tu tousses à cause de ma vape" },
+  { icon: "", text: "T'as la peau douceeee" },
+  { icon: "", text: "Tu me fais craquer quand tu me parle de ce que tu ressens" },
+  { icon: "", text: "J'aime quand tu te moques de moi" },
+  { icon: "", text: "J'ai hâte qu'on achète des menottes" },
+  { icon: "", text: "On adopte quand ?" },
+  { icon: "", text: "Tu as de belles mains" },
+  { icon: "", text: "Tu as des beaux genoux" },
+  { icon: "", text: "Miaou" },
+  { icon: "", text: "On va danser quand ?" },
+  { icon: "", text: "Tout va bien se passer aujourd'hui tkt (accent du sud)" },
+  { icon: "", text: "Regarde insta" },
+  { icon: "", text: "J'imagine plus mes réveils sans toi à côté" },
+  { icon: "", text: "Je suis heureux avec toi" },
+  { icon: "", text: "On se voit quand ?" },
+  { icon: "", text: "Tu as un beau visage, jveux l'embrasser tout le temps" },
+  { icon: "", text: "Ptite bière ?" },
+  { icon: "", text: "Feur" },
+  { icon: "", text: "Coubeh" },
+  { icon: "", text: "Ils ont besoin de ton soleil intérieur en Bretagne je crois" },
+  { icon: "", text: "C'est quoi ton secret pour ta skincare ?" },
+  { icon: "", text: "Comment tu fais pour autant rayonner ?" },
+  { icon: "", text: "C'est quoi le secret pour être aussi belle ?" },
+  { icon: "", text: "Encore un jour ou personne t'arrivera à la cheville" },
+  { icon: "", text: "C'est quoi le traitement pour guérir un coeur à qui tu manques ?" },
+  { icon: "", text: "On va ou en vacances ?" },
+  { icon: "", text: "Venez comme vous êtes, McDonalds" },
+  { icon: "", text: "Je pense que la vie c'est d'abord des rencontres..." },
+  { icon: "", text: "IL est sec le gateau, t'es pas menteuse toi" },
+  { icon: "", text: "Oh noooon, mon collier" },
+  { icon: "", text: "Regarde tes mails" },
+  { icon: "", text: "Romeo il a dit qu'il t'aimais bien" },
+  { icon: "", text: "BK ou Mcdo ?" },
+  { icon: "", text: "T'es la personne la plus merveilleuse que j'ai eu la chance de rencontrer" },
+  { icon: "", text: "Tu préfères, mourrir noyé dans l'eau de mer, ou mourrir noyé dans l'eau de mer mais un poisson passe à coté de toi ?" },
+  { icon: "", text: "Mais pourquoi tu fermeesss pas ta guuueuuleesss" },
+  { icon: "", text: "Miaou" },
+
+];
+
+
+let lastIndex = -1;
+let isOpen = false;
+
+function getRandom() {
+  let idx;
+  do { idx = Math.floor(Math.random() * messages.length); } while (idx === lastIndex);
+  lastIndex = idx;
+  return messages[idx];
+}
+
+const potBtn = document.getElementById('potBtn');
+const overlay = document.getElementById('paperOverlay');
+const paperIcon = document.getElementById('paperIcon');
+const paperText = document.getElementById('paperText');
+
+potBtn.addEventListener('click', () => {
+  if (isOpen) return;
+  const m = getRandom();
+  paperIcon.textContent = m.icon;
+  paperText.textContent = m.text;
+  overlay.classList.add('visible');
+  isOpen = true;
+});
+
+overlay.addEventListener('click', () => {
+  overlay.classList.remove('visible');
+  setTimeout(() => { isOpen = false; }, 400);
+});
+
+// ======= CANVAS: étoiles + papillons =======
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Étoiles
+const stars = Array.from({length: 80}, () => ({
+  x: Math.random(), y: Math.random() * 0.75,
+  r: Math.random() * 1.4 + 0.3,
+  a: Math.random(),
+  speed: Math.random() * 0.003 + 0.001,
+  phase: Math.random() * Math.PI * 2
+}));
+
+// Papillons
+class Butterfly {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * window.innerWidth;
+    this.y = init ? Math.random() * window.innerHeight * 0.7 : -30;
+    this.vx = (Math.random() - 0.5) * 0.7;
+    this.vy = Math.random() * 0.4 + 0.2;
+    this.flapSpeed = Math.random() * 0.08 + 0.04;
+    this.flapPhase = Math.random() * Math.PI * 2;
+    this.size = Math.random() * 12 + 8;
+    this.color1 = ['#c070e8','#e080c0','#a060d8','#d090f0','#f0a0d0'][Math.floor(Math.random()*5)];
+    this.color2 = ['#e0b0ff','#ffc0e0','#c090ff','#ffd0f0','#b080e8'][Math.floor(Math.random()*5)];
+    this.t = 0;
+    this.wobble = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = (Math.random()-0.5)*0.02;
+    this.alive = true;
+  }
+  update() {
+    this.t++;
+    this.flapPhase += this.flapSpeed;
+    this.wobble += this.wobbleSpeed;
+    this.x += this.vx + Math.sin(this.wobble)*0.5;
+    this.y += this.vy;
+    if (this.y > window.innerHeight + 40) this.reset(false);
+    if (this.x < -60 || this.x > window.innerWidth+60) { this.vx *= -1; }
+  }
+  draw(c) {
+    const flap = Math.cos(this.flapPhase);
+    const s = this.size;
+    c.save();
+    c.translate(this.x, this.y);
+    // Aile gauche
+    c.save();
+    c.scale(flap, 1);
+    c.beginPath();
+    c.ellipse(-s*0.3, 0, s*0.55, s*0.4, -0.4, 0, Math.PI*2);
+    c.fillStyle = this.color1 + 'cc';
+    c.fill();
+    c.beginPath();
+    c.ellipse(-s*0.2, s*0.25, s*0.3, s*0.22, 0.3, 0, Math.PI*2);
+    c.fillStyle = this.color2 + 'aa';
+    c.fill();
+    c.restore();
+    // Aile droite
+    c.save();
+    c.scale(-flap, 1);
+    c.beginPath();
+    c.ellipse(-s*0.3, 0, s*0.55, s*0.4, -0.4, 0, Math.PI*2);
+    c.fillStyle = this.color1 + 'cc';
+    c.fill();
+    c.beginPath();
+    c.ellipse(-s*0.2, s*0.25, s*0.3, s*0.22, 0.3, 0, Math.PI*2);
+    c.fillStyle = this.color2 + 'aa';
+    c.fill();
+    c.restore();
+    // Corps
+    c.beginPath();
+    c.ellipse(0, 0, 1.5, s*0.35, 0, 0, Math.PI*2);
+    c.fillStyle = '#6a3a8a';
+    c.fill();
+    // Antennes
+    c.strokeStyle = '#8a5aaa';
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.moveTo(0,-s*0.3);
+    c.quadraticCurveTo(-s*0.2,-s*0.6,-s*0.3,-s*0.7);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(0,-s*0.3);
+    c.quadraticCurveTo(s*0.2,-s*0.6,s*0.3,-s*0.7);
+    c.stroke();
+    c.restore();
+  }
+}
+
+const butterflies = Array.from({length: 9}, () => new Butterfly());
+
+function drawGradientBg() {
+  const grd = ctx.createRadialGradient(
+    canvas.width*0.5, canvas.height*0.3, 0,
+    canvas.width*0.5, canvas.height*0.5, canvas.height
+  );
+  grd.addColorStop(0, '#1a0e28');
+  grd.addColorStop(0.5, '#0d0a14');
+  grd.addColorStop(1, '#060409');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+let frame = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  frame++;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawGradientBg();
+
+  // Étoiles
+  stars.forEach(s => {
+    const alpha = 0.3 + 0.5 * Math.sin(s.phase + frame * s.speed);
+    ctx.beginPath();
+    ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(220,200,255,${alpha})`;
+    ctx.fill();
+  });
+
+  // Papillons
+  butterflies.forEach(b => { b.update(); b.draw(ctx); });
+}
+animate();
+</script>
+</body>
+</html>
